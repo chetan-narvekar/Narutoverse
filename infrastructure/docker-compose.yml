@@ -1,0 +1,52 @@
+services:
+
+  shinobi-postgres:
+    image: postgres:17-alpine
+    container_name: shinobi-postgres
+
+    environment:
+      POSTGRES_DB: shinobi_db
+      POSTGRES_USER: shinobi_user
+      POSTGRES_PASSWORD: shinobi_password
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - shinobi-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shinobi_user -d shinobi_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+
+  mission-postgres:
+    image: postgres:17-alpine
+    container_name: mission-postgres
+
+    environment:
+      POSTGRES_DB: mission_db
+      POSTGRES_USER: mission_user
+      POSTGRES_PASSWORD: mission_local_password
+
+    ports:
+      - "5434:5432"
+
+    volumes:
+      - mission-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mission_user -d mission_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+volumes:
+  shinobi-postgres-data:
+  mission-postgres-data:

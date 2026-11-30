@@ -1,0 +1,69 @@
+Before moving forward, understand these concepts:
+1. What is OpenFeign, and why do we use it?
+2. How does OpenFeign discover another microservice using Eureka?
+3. What is the difference between RestTemplate, WebClient, RestClient and OpenFeign?
+4. What is client-side load balancing?
+5. What happens when the Feign client cannot find the requested service?
+6. What happens when the remote service returns HTTP 404?
+7. Why should microservices maintain separate databases?
+8. Why are we storing assignedShinobiId instead of using @ManyToOne?
+9. Is OpenFeign synchronous or asynchronous by default?
+10. What are the disadvantages of synchronous microservice communication?
+What is Retry pattern in microservices?
+
+
+
+Why do we need Retry if we already have Circuit Breaker?
+
+
+
+What is the difference between maxAttempts and waitDuration?
+
+
+
+What is exponential backoff?
+
+
+
+What is jitter, and why is it useful?
+
+
+
+Which exceptions should we retry?
+
+
+
+Why shouldn't we retry HTTP 400 or 404?
+
+
+
+What is idempotency?
+
+
+
+What happens when all retry attempts fail?
+
+
+
+How does Retry interact with Circuit Breaker?
+
+
+
+What is Spring AOP, and how does @Retry work internally?
+
+
+
+Why can self-invocation prevent an AOP-based Retry annotation from working?
+
+
+Make sure you can answer these:
+1. What is the Bulkhead design pattern?
+2. Why is it called Bulkhead?
+3. What problem does Bulkhead solve in microservices?
+4. What is the difference between Semaphore Bulkhead and Thread Pool Bulkhead?
+5. What happens when all Bulkhead permits are occupied?
+6. What is maxConcurrentCalls?
+7. What is maxWaitDuration?
+8. How is Bulkhead different from Circuit Breaker?
+9. Can Retry and Bulkhead be used together?
+10. How would you decide the maximum concurrent calls for a downstream service?
