@@ -28,7 +28,7 @@ resilience4j:
   retry:
     instances:
       shinobiLookup:
-        maxAttempts: 5
+        maxAttempts: 3
         waitDuration: 1s
 
         retryExceptions:
@@ -43,6 +43,13 @@ resilience4j:
       shinobiService:
         maxConcurrentCalls: 3
         maxWaitDuration: 0ms
+
+  ratelimiter:
+    instances:
+      shinobiLookup:
+        limitForPeriod: 5
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0s
 
 management:
   endpoints:

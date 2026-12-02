@@ -16,7 +16,7 @@ public class ShinobiClientFallbackFactory
     @Override
     public ShinobiClient create(Throwable cause) {
 
-        return id -> {
+        return( id , authorization)-> {
 
             if (cause instanceof FeignException.NotFound) {
                 throw new ResourceNotFoundException(

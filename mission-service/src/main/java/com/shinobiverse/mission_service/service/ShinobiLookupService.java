@@ -17,10 +17,10 @@ public class ShinobiLookupService {
     private final ShinobiBulkheadService shinobiBulkheadService;
 
     @Retry(name = "shinobiLookup")
-    public ShinobiClientResponse getShinobiById(UUID id) {
+    public ShinobiClientResponse getShinobiById(UUID id, String authorization) {
 
         log.info("Fetching shinobi details for ID: {}", id);
 
-        return shinobiBulkheadService.getShinobiById(id);
+        return shinobiBulkheadService.getShinobiById(id, authorization);
     }
 }

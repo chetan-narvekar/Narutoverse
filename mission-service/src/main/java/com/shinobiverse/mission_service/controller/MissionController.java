@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class MissionController {
 
     private final MissionService missionService;
 
+    @PreAuthorize("hasAuthority('SCOPE_mission:write')")
     @PostMapping
     public ResponseEntity<MissionResponse> create(
             @Valid @RequestBody CreateMissionRequest request) {
@@ -27,6 +29,7 @@ public class MissionController {
                 .body(missionService.create(request));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_mission:read')")
     @GetMapping("/{id}")
     public ResponseEntity<MissionResponse> getById(
             @PathVariable UUID id) {
@@ -36,6 +39,7 @@ public class MissionController {
         );
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_mission:read')")
     @GetMapping
     public ResponseEntity<List<MissionResponse>> getAll() {
 

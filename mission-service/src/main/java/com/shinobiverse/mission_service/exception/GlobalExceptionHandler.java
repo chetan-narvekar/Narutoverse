@@ -2,6 +2,7 @@ package com.shinobiverse.mission_service.exception;
 
 import io.github.resilience4j.bulkhead.BulkheadFullException;
 import feign.FeignException;
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +67,19 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "message",
                         "Shinobi Service is currently handling its maximum concurrent requests. Please try again later."
+                ));
+    }
+
+
+    @ExceptionHandler(RequestNotPermitted.class)
+    public ResponseEntity<Map<String, String>> handleRateLimitExceeded(
+            RequestNotPermitted exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of(
+                        "message",
+                        "Too many requests. Please try again later."
                 ));
     }
 }

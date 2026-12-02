@@ -67,3 +67,131 @@ Make sure you can answer these:
 8. How is Bulkhead different from Circuit Breaker?
 9. Can Retry and Bulkhead be used together?
 10. How would you decide the maximum concurrent calls for a downstream service?
+Make sure you can explain these:
+1. What is Rate Limiting?
+2. Why do we need Rate Limiting in microservices?
+3. What is the difference between Rate Limiter and Bulkhead?
+4. What is the difference between Rate Limiter and Circuit Breaker?
+5. What are limitForPeriod, limitRefreshPeriod, and timeoutDuration?
+6. What is the difference between HTTP 429 and HTTP 503?
+7. What happens when the Rate Limiter limit is exceeded?
+8. Is Resilience4j Rate Limiter distributed across multiple application instances?
+9. How would you implement distributed Rate Limiting using Redis?
+10. How would you implement API rate limiting at an API Gateway?
+Make sure you can answer:
+1. What is an API Gateway and why do we need it?
+2. What is the difference between API Gateway and Eureka?
+3. What is a Gateway Route?
+4. What is a Predicate in Spring Cloud Gateway?
+5. What is a Gateway Filter?
+6. What does lb:// mean?
+7. How does Gateway communicate with Eureka?
+8. What happens if a downstream service is unavailable?
+9. What is the difference between Spring Cloud Gateway WebFlux and Gateway MVC?
+10. Why is Spring Cloud Gateway WebFlux non-blocking?
+Prepare these questions:
+1. What is a GlobalFilter in Spring Cloud Gateway?
+2. What is the difference between GlobalFilter and GatewayFilter?
+3. What is ServerWebExchange?
+4. What is GatewayFilterChain?
+5. What is a Correlation ID?
+6. Why do we use correlation IDs in microservices?
+7. What is reactive programming?
+8. Why does Spring Cloud Gateway use WebFlux?
+9. What is the difference between Mono and Flux?
+10. What is the purpose of Ordered?
+
+Make sure you understand these questions:
+1. Why should passwords never be stored as plain text?
+2. What is BCrypt?
+3. What is salting in password hashing?
+4. Difference between encryption and hashing?
+5. Why do we use PasswordEncoder instead of directly using BCryptPasswordEncoder everywhere?
+6. Why use @Enumerated(EnumType.STRING) instead of ORDINAL?
+7. Why should username and email have unique constraints at database level?
+8. Why should we avoid Lombok @Data on JPA entities?
+9. What is the difference between roles and authorities?
+10. Why should users not be allowed to select their own ADMIN role during registration?
+What happens internally when a registration API is called?
+
+
+
+Why do we use @Valid?
+
+
+
+What is the difference between @NotBlank, @NotNull and @NotEmpty?
+
+
+
+Why do we hash passwords using BCrypt?
+
+
+
+Why do we check duplicates in the service and also enforce unique constraints in PostgreSQL?
+
+
+
+What happens if two users register with the same email simultaneously?
+
+
+
+Why do we use @Transactional?
+
+
+
+Why should role assignment happen on the server?
+
+
+
+Why use DTOs instead of accepting the JPA entity directly?
+
+
+
+Why is the Auth Service stateless?
+
+What are the three parts of a JWT?
+
+
+
+What is the difference between JWT encoding and signing?
+
+
+
+What is the difference between HS256 and RS256?
+
+
+
+What are sub, iss, iat and exp claims?
+
+
+
+How does Spring Security validate a JWT?
+
+
+
+What is JwtEncoder?
+
+
+
+What is NimbusJwtEncoder?
+
+
+
+Why do we use PasswordEncoder.matches() instead of comparing password strings?
+
+
+
+How do roles translate into authorities/scopes?
+
+
+
+What is the difference between 401 and 403?
+
+
+
+Why should a JWT be short-lived?
+
+
+
+How would you implement refresh tokens?

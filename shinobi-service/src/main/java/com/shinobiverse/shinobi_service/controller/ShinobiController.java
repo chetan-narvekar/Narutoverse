@@ -7,6 +7,7 @@ import com.shinobiverse.shinobi_service.service.ShinobiService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class ShinobiController {
         this.shinobiService = shinobiService;
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_shinobi:write')")
     @PostMapping
     public ResponseEntity<ShinobiResponse> create(
             @Valid @RequestBody CreateShinobiRequest request) {
@@ -32,6 +34,7 @@ public class ShinobiController {
                 .body(response);
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_shinobi:read')")
     @GetMapping("/{id}")
     public ResponseEntity<ShinobiResponse> getById(
             @PathVariable UUID id) {
@@ -41,6 +44,7 @@ public class ShinobiController {
         );
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_shinobi:read')")
     @GetMapping
     public ResponseEntity<List<ShinobiResponse>> getAll() {
 
@@ -49,6 +53,7 @@ public class ShinobiController {
         );
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_shinobi:write')")
     @PutMapping("/{id}")
     public ResponseEntity<ShinobiResponse> update(
             @PathVariable UUID id,
@@ -59,6 +64,7 @@ public class ShinobiController {
         );
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_shinobi:write')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable UUID id) {

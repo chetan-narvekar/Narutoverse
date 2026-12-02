@@ -1,17 +1,15 @@
 package com.shinobiverse.mission_service.service.impl;
 
-import com.shinobiverse.mission_service.client.ShinobiClient;
 import com.shinobiverse.mission_service.dto.request.CreateMissionRequest;
 import com.shinobiverse.mission_service.dto.response.MissionResponse;
 import com.shinobiverse.mission_service.dto.response.ShinobiClientResponse;
 import com.shinobiverse.mission_service.entity.Mission;
 import com.shinobiverse.mission_service.enums.MissionStatus;
 import com.shinobiverse.mission_service.exception.ResourceNotFoundException;
-import com.shinobiverse.mission_service.exception.ShinobiServiceUnavailableException;
 import com.shinobiverse.mission_service.repository.MissionRepository;
+import com.shinobiverse.mission_service.security.CurrentJwtProvider;
 import com.shinobiverse.mission_service.service.MissionService;
-import com.shinobiverse.mission_service.service.ShinobiLookupService;
-import feign.FeignException;
+import com.shinobiverse.mission_service.service.ShinobiRateLimitService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,15 +23,17 @@ import java.util.UUID;
 public class MissionServiceImpl implements MissionService {
 
     private final MissionRepository missionRepository;
-    private final ShinobiLookupService shinobiLookupService;
+    private final ShinobiRateLimitService shinobiRateLimitService;
+    private final CurrentJwtProvider currentJwtProvider;
+
     @Override
     public MissionResponse create(CreateMissionRequest request) {
 
         log.info("Creating mission: {}", request.title());
-
+        String authorization = currentJwtProvider.getAuthorizationHeader();
         ShinobiClientResponse shinobi =
-                shinobiLookupService.getShinobiById(
-                        request.assignedShinobiId()
+                shinobiRateLimitService.getShinobiById(
+                        request.assignedShinobiId(), authorization
                 );
 
         // Step 2: Create mission

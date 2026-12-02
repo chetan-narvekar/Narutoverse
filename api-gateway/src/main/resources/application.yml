@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: lb://AUTH-SERVICE
+              predicates:
+                - Path=/api/auth/**
+
+            - id: shinobi-service
+              uri: lb://SHINOBI-SERVICE
+              predicates:
+                - Path=/api/shinobis/**
+
+            - id: mission-service
+              uri: lb://MISSION-SERVICE
+              predicates:
+                - Path=/api/missions/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+security:
+  jwt:
+    secret: Py+iM0RLDoelxAJ3SZxL5L1z7jujb2WFzT6WfLp08AY
+
