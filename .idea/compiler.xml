@@ -10,7 +10,7 @@
         <module name="discovery" />
         <module name="shinobi-service" />
       </profile>
-      <profile name="Annotation profile for team-service" enabled="true">
+      <profile name="Annotation profile for mission-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -22,6 +22,7 @@
         <module name="auth-service" />
         <module name="team-service" />
         <module name="mission-service" />
+        <module name="reward-service" />
       </profile>
     </annotationProcessing>
   </component>
@@ -32,6 +33,7 @@
       <module name="config-server" options="-parameters" />
       <module name="discovery" options="-parameters" />
       <module name="mission-service" options="-parameters" />
+      <module name="reward-service" options="-parameters" />
       <module name="shinobi-service" options="-parameters" />
       <module name="team-service" options="-parameters" />
     </option>

@@ -56,7 +56,13 @@ public class SecurityConfig {
                                 "/api/missions/**"
                         ).hasAuthority("SCOPE_mission:write")
 
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/missions/*/complete"
+                        ).hasAuthority("SCOPE_mission:write")
+
                         .anyRequest().denyAll()
+
                 )
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(Customizer.withDefaults())

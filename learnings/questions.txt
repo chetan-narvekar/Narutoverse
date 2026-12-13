@@ -195,3 +195,33 @@ Why should a JWT be short-lived?
 
 
 How would you implement refresh tokens?
+
+What is a Dead Letter Queue or Dead Letter Topic?
+
+
+
+What is the difference between Kafka retry and DLT?
+
+
+
+What happens when a Kafka consumer throws an exception?
+
+
+
+What is DefaultErrorHandler?
+
+
+
+What is DeadLetterPublishingRecoverer?
+
+
+
+What is the difference between automatic and manual offset commits?
+
+
+
+What happens if the consumer crashes while processing a message?
+
+
+
+How do you prevent duplicate processing after a retry?

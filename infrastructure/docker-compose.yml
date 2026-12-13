@@ -83,6 +83,24 @@ services:
       retries: 5
     restart: unless-stopped
 
+  reward-postgres:
+    image: postgres:17-alpine
+    container_name: reward-postgres
+    environment:
+      POSTGRES_DB: reward_db
+      POSTGRES_USER: reward_user
+      POSTGRES_PASSWORD: reward_local_password
+    ports:
+      - "5437:5432"
+    volumes:
+      - reward-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U reward_user -d reward_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     container_name: redis
@@ -117,3 +135,4 @@ volumes:
   redis-data:
   redisinsight-data:
   team-postgres-data:
+  reward-postgres-data:

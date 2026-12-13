@@ -78,6 +78,11 @@ public class SecurityConfig {
                                 "/api/missions/**"
                         ).hasAuthority("SCOPE_mission:write")
 
+                        .pathMatchers(
+                                HttpMethod.PATCH,
+                                "/api/missions/*/complete"
+                        ).hasAuthority("SCOPE_mission:write")
+
                         // Deny unsupported methods on these API paths
                         .pathMatchers("/api/shinobis/**", "/api/missions/**").denyAll()
 

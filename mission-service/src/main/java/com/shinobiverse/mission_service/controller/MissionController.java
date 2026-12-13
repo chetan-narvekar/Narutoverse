@@ -47,4 +47,14 @@ public class MissionController {
                 missionService.getAll()
         );
     }
+
+    @PreAuthorize("hasAuthority('SCOPE_mission:write')")
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<MissionResponse> completeMission(
+            @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(
+                missionService.completeMission(id)
+        );
+    }
 }

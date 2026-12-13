@@ -1,5 +1,6 @@
 package com.shinobiverse.mission_service.service.impl;
 
+import com.shinobiverse.mission_service.dto.event.MissionCompletedEvent;
 import com.shinobiverse.mission_service.dto.request.CreateMissionRequest;
 import com.shinobiverse.mission_service.dto.response.MissionResponse;
 import com.shinobiverse.mission_service.dto.response.ShinobiClientResponse;
@@ -12,8 +13,11 @@ import com.shinobiverse.mission_service.service.MissionService;
 import com.shinobiverse.mission_service.service.ShinobiRateLimitService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,6 +29,7 @@ public class MissionServiceImpl implements MissionService {
     private final MissionRepository missionRepository;
     private final ShinobiRateLimitService shinobiRateLimitService;
     private final CurrentJwtProvider currentJwtProvider;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public MissionResponse create(CreateMissionRequest request) {
@@ -89,5 +94,64 @@ public class MissionServiceImpl implements MissionService {
                 mission.getAssignedShinobiId(),
                 mission.getReward()
         );
+    }
+
+    @Override
+    @Transactional
+    public MissionResponse completeMission(UUID id) {
+
+        log.info("Completing mission: {}", id);
+
+        Mission mission = missionRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Mission not found with ID: " + id
+                        ));
+
+        // Prevent completing an already completed mission
+        if (mission.getStatus() == MissionStatus.COMPLETED) {
+            throw new IllegalStateException(
+                    "Mission is already completed"
+            );
+        }
+
+        // Only assigned or in-progress missions can be completed
+        if (mission.getStatus() != MissionStatus.ASSIGNED
+                && mission.getStatus() != MissionStatus.IN_PROGRESS) {
+
+            throw new IllegalStateException(
+                    "Only assigned or in-progress missions can be completed"
+            );
+        }
+
+        // Ensure a Shinobi is assigned
+        if (mission.getAssignedShinobiId() == null) {
+            throw new IllegalStateException(
+                    "Cannot complete a mission without an assigned Shinobi"
+            );
+        }
+
+        mission.setStatus(MissionStatus.COMPLETED);
+
+        Mission completedMission = missionRepository.save(mission);
+
+        // Create the Kafka event contract
+        MissionCompletedEvent event = new MissionCompletedEvent(
+                UUID.randomUUID(),
+                completedMission.getId(),
+                completedMission.getAssignedShinobiId(),
+                completedMission.getReward(),
+                Instant.now()
+        );
+
+        // Publish Spring application event
+        eventPublisher.publishEvent(event);
+
+        log.info(
+                "Mission completed successfully: {}",
+                completedMission.getId()
+        );
+
+        return mapToResponse(completedMission);
     }
 }

@@ -13,4 +13,6 @@ public interface MissionService {
     MissionResponse getById(UUID id);
 
     List<MissionResponse> getAll();
+
+    MissionResponse completeMission(UUID id);
 }
