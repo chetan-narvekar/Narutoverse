@@ -1,62 +1,7 @@
 spring:
-  cloud:
-    openfeign:
-      circuitbreaker:
-        enabled: true
+  application:
+    name: mission-service
 
-resilience4j:
-  circuitbreaker:
-    configs:
-      default:
-        registerHealthIndicator: true
-
-        slidingWindowType: COUNT_BASED
-        slidingWindowSize: 5
-        minimumNumberOfCalls: 5
-
-        failureRateThreshold: 50
-
-        waitDurationInOpenState: 10s
-
-        permittedNumberOfCallsInHalfOpenState: 2
-
-        automaticTransitionFromOpenToHalfOpenEnabled: true
-
-        ignoreExceptions:
-          - feign.FeignException$NotFound
-
-  retry:
-    instances:
-      shinobiLookup:
-        maxAttempts: 3
-        waitDuration: 1s
-
-        retryExceptions:
-          - com.shinobiverse.mission_service.exception.ShinobiServiceUnavailableException
-
-        ignoreExceptions:
-          - com.shinobiverse.mission_service.exception.ResourceNotFoundException
-          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
-
-  bulkhead:
-    instances:
-      shinobiService:
-        maxConcurrentCalls: 3
-        maxWaitDuration: 0ms
-
-  ratelimiter:
-    instances:
-      shinobiLookup:
-        limitForPeriod: 5
-        limitRefreshPeriod: 10s
-        timeoutDuration: 0s
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,circuitbreakers,circuitbreakerevents
-
-  endpoint:
-    health:
-      show-details: always
+  config:
+    import: configserver:http://localhost:8888
+    label: main

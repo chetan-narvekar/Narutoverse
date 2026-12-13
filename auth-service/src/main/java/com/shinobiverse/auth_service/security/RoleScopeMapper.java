@@ -14,20 +14,25 @@ public class RoleScopeMapper {
 
             case USER -> List.of(
                     "shinobi:read",
-                    "mission:read"
+                    "mission:read",
+                    "team:read"
             );
 
             case MISSION_MANAGER -> List.of(
                     "shinobi:read",
                     "mission:read",
-                    "mission:write"
+                    "mission:write",
+                    "team:read",
+                    "team:write"
             );
 
             case ADMIN -> List.of(
                     "shinobi:read",
                     "shinobi:write",
                     "mission:read",
-                    "mission:write"
+                    "mission:write",
+                    "team:read",
+                    "team:write"
             );
         };
     }

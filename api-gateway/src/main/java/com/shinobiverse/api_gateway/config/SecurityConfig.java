@@ -81,6 +81,30 @@ public class SecurityConfig {
                         // Deny unsupported methods on these API paths
                         .pathMatchers("/api/shinobis/**", "/api/missions/**").denyAll()
 
+                        .pathMatchers(HttpMethod.GET, "/api/teams/**").hasAuthority("SCOPE_team:read")
+
+                        .pathMatchers(
+                                HttpMethod.POST,
+                                "/api/teams",
+                                "/api/teams/*/members"
+                        ).hasAuthority("SCOPE_team:write")
+
+                        .pathMatchers(
+                                HttpMethod.DELETE,
+                                "/api/teams/*/members/*"
+                        ).hasAuthority("SCOPE_team:write")
+
+                        .pathMatchers(
+                                HttpMethod.PUT,
+                                "/api/teams/**"
+                        ).hasAuthority("SCOPE_team:write")
+
+                        .pathMatchers(
+                                HttpMethod.DELETE,
+                                "/api/teams/*"
+                        ).hasAuthority("SCOPE_team:write")
+
+                        .pathMatchers("/api/teams/**").denyAll()
                         // All remaining requests require authentication
                         .anyExchange().authenticated()
                 )

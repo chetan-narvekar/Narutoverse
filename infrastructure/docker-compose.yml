@@ -65,6 +65,24 @@ services:
       retries: 5
     restart: unless-stopped
 
+  team-postgres:
+    image: postgres:17-alpine
+    container_name: team-postgres
+    environment:
+      POSTGRES_DB: team_db
+      POSTGRES_USER: team_user
+      POSTGRES_PASSWORD: team_local_password
+    ports:
+      - "5436:5432"
+    volumes:
+      - team-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U auth_user -d auth_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     container_name: redis
@@ -98,3 +116,4 @@ volumes:
   auth-postgres-data:
   redis-data:
   redisinsight-data:
+  team-postgres-data:
