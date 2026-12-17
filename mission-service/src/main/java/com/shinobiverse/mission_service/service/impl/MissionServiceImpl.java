@@ -10,6 +10,7 @@ import com.shinobiverse.mission_service.exception.ResourceNotFoundException;
 import com.shinobiverse.mission_service.repository.MissionRepository;
 import com.shinobiverse.mission_service.security.CurrentJwtProvider;
 import com.shinobiverse.mission_service.service.MissionService;
+import com.shinobiverse.mission_service.service.OutboxService;
 import com.shinobiverse.mission_service.service.ShinobiRateLimitService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,7 @@ public class MissionServiceImpl implements MissionService {
     private final MissionRepository missionRepository;
     private final ShinobiRateLimitService shinobiRateLimitService;
     private final CurrentJwtProvider currentJwtProvider;
-    private final ApplicationEventPublisher eventPublisher;
+    private final OutboxService outboxService;
 
     @Override
     public MissionResponse create(CreateMissionRequest request) {
@@ -144,9 +145,7 @@ public class MissionServiceImpl implements MissionService {
                 Instant.now()
         );
 
-        // Publish Spring application event
-        eventPublisher.publishEvent(event);
-
+        outboxService.saveMissionCompletedEvent(event);
         log.info(
                 "Mission completed successfully: {}",
                 completedMission.getId()

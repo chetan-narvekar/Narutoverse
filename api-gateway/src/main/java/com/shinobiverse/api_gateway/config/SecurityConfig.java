@@ -109,6 +109,10 @@ public class SecurityConfig {
                                 "/api/teams/*"
                         ).hasAuthority("SCOPE_team:write")
 
+                        .pathMatchers(
+                                HttpMethod.GET, "/api/rewards/**"
+                        ).hasAuthority("SCOPE_reward:read")
+
                         .pathMatchers("/api/teams/**").denyAll()
                         // All remaining requests require authentication
                         .anyExchange().authenticated()
