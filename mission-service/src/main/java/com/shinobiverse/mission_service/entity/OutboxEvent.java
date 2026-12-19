@@ -68,6 +68,15 @@ public class OutboxEvent {
     @Column(name = "next_attempt_at")
     private Instant nextAttemptAt;
 
+    @Column(name = "correlation_id", length = 100)
+    private String correlationId;
+
+    @Column(name = "traceparent", length = 100)
+    private String traceParent;
+
+    @Column(name = "tracestate", length = 512)
+    private String traceState;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) {

@@ -32,7 +32,9 @@ public class RoleScopeMapper {
                     "mission:read",
                     "mission:write",
                     "team:read",
-                    "team:write"
+                    "team:write",
+                    "reward:read",
+                    "reward:write"
             );
         };
     }

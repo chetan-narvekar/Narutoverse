@@ -10,7 +10,7 @@
         <module name="discovery" />
         <module name="shinobi-service" />
       </profile>
-      <profile name="Annotation profile for mission-service" enabled="true">
+      <profile name="Annotation profile for config-server" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />

@@ -4,18 +4,15 @@ import com.shinobiverse.reward_service.entity.Reward;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.time.Instant;
 import java.util.UUID;
 
 public interface RewardRepository extends JpaRepository<Reward, UUID> {
-
-    boolean existsByEventId(UUID eventId);
-
-    boolean existsByMissionId(UUID missionId);
 
     Page<Reward> findByShinobiId(UUID shinobiId, Pageable pageable);
 
@@ -26,5 +23,34 @@ public interface RewardRepository extends JpaRepository<Reward, UUID> {
             """)
     BigDecimal calculateTotalRewardsByShinobiId(
             @Param("shinobiId") UUID shinobiId
+    );
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO rewards (
+                id,
+                event_id,
+                mission_id,
+                shinobi_id,
+                reward_amount,
+                earned_at
+            )
+            VALUES (
+                :id,
+                :eventId,
+                :missionId,
+                :shinobiId,
+                :rewardAmount,
+                :earnedAt
+            )
+            ON CONFLICT DO NOTHING
+            """, nativeQuery = true)
+    int insertRewardIfAbsent(
+            @Param("id") UUID id,
+            @Param("eventId") UUID eventId,
+            @Param("missionId") UUID missionId,
+            @Param("shinobiId") UUID shinobiId,
+            @Param("rewardAmount") BigDecimal rewardAmount,
+            @Param("earnedAt") Instant earnedAt
     );
 }

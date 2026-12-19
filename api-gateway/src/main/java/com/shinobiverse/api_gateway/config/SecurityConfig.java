@@ -110,7 +110,7 @@ public class SecurityConfig {
                         ).hasAuthority("SCOPE_team:write")
 
                         .pathMatchers(
-                                HttpMethod.GET, "/api/rewards/**"
+                                HttpMethod.GET, "/api/rewards/*"
                         ).hasAuthority("SCOPE_reward:read")
 
                         .pathMatchers("/api/teams/**").denyAll()

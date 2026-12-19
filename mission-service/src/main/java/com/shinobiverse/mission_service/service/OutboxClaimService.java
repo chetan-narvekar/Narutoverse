@@ -63,13 +63,16 @@ public class OutboxClaimService {
                     event.setClaimedBy(workerId);
                     event.setLockedUntil(now.plus(leaseDuration));
                     event.setAttempts(event.getAttempts() + 1);
-
+                    event.setCorrelationId(event.getCorrelationId());
                     return new ClaimedOutboxEvent(
                             event.getId(),
                             event.getAggregateId(),
                             event.getTopic(),
                             event.getPayload(),
-                            event.getAttempts()
+                            event.getAttempts(),
+                            event.getCorrelationId(),
+                            event.getTraceParent(),
+                            event.getTraceState()
                     );
                 })
                 .toList();

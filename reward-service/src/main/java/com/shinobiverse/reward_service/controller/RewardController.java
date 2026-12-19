@@ -7,13 +7,14 @@ import com.shinobiverse.reward_service.service.RewardService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@PreAuthorize("hasAuthority('SCOPE_reward:read')")
 @RestController
 @RequestMapping("/api/rewards")
 @RequiredArgsConstructor

@@ -39,10 +39,12 @@ public class AuthSecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(
-                                "/actuator/health"
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/actuator/metrics",
+                                "/actuator/metrics/**",
+                                "/actuator/prometheus"
                         ).permitAll()
-
-                        .anyRequest().denyAll()
                 )
 
                 .build();

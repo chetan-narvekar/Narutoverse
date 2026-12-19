@@ -225,3 +225,159 @@ What happens if the consumer crashes while processing a message?
 
 
 How do you prevent duplicate processing after a retry?
+Make sure you can explain:
+1. What is idempotency in distributed systems?
+2. Why does Kafka deliver messages more than once?
+3. What is the difference between at-most-once and at-least-once delivery?
+4. Why are database unique constraints important?
+5. What is ON CONFLICT DO NOTHING in PostgreSQL?
+6. Why is catching a database constraint exception inside a transaction potentially problematic?
+7. Why isn't Kafka acknowledgement alone enough to guarantee database consistency?
+Why this matters in interviews
+You should be able to explain:
+1. What is Micrometer?
+2. What is the difference between a Counter, Gauge and Timer?
+3. How does Prometheus scrape application metrics?
+4. Why should metric labels avoid high-cardinality values such as missionId and shinobiId?
+5. How would you monitor Kafka consumer failures and outbox backlog?
+
+Interview concepts to understand
+- Why is a Gauge suitable for pending outbox events?
+- Why is a Counter suitable for successfully published events?
+- What is the difference between rate() and increase() in Prometheus?
+- Why should metric labels avoid missionId, eventId, and shinobiId?
+- How would you alert when the outbox backlog keeps growing?
+
+Make sure you can explain:
+1. What is a correlation ID, and why is it useful in microservices?
+2. What is MDC in SLF4J?
+3. Why must MDC be cleared after request processing?
+4. Why doesn't MDC automatically propagate across threads?
+5. How would you propagate correlation IDs through Feign and Kafka?
+6. What is the difference between a correlation ID and a trace ID?
+
+Interview questions
+1. Why can't MDC be relied on inside a scheduled task?
+2. Why should correlation ID be stored in the outbox record?
+3. What is the difference between Kafka message headers and message payload?
+4. Why should a Kafka consumer clear MDC?
+5. What happens if an older Kafka message has no correlation ID?
+6. What is the difference between correlation ID and distributed tracing?
+
+
+
+docker run -d `
+  --name shinobi-service `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8081:8081 `
+  -e SPRING_APPLICATION_NAME=shinobi-service `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5433/shinobi_db `
+  -e SPRING_DATASOURCE_USERNAME=shinobi_user `
+  -e SPRING_DATASOURCE_PASSWORD=shinobi_password `
+  -e SPRING_DATA_REDIS_HOST=host.docker.internal `
+  -e SPRING_DATA_REDIS_PORT=6380 `
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:9092 `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  shinobi-service:1.0
+
+docker run -d `
+  --name mission-service `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8082:8082 `
+  -e SPRING_APPLICATION_NAME=mission-service `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5434/mission_db `
+  -e SPRING_DATASOURCE_USERNAME=mission_user `
+  -e SPRING_DATASOURCE_PASSWORD=mission_local_password `
+  -e SPRING_DATA_REDIS_HOST=host.docker.internal `
+  -e SPRING_DATA_REDIS_PORT=6380 `
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:9092 `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  mission-service:1.0
+
+
+docker run -d `
+  --name auth-service `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8083:8083 `
+  -e SPRING_APPLICATION_NAME=auth-service `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5435/auth_db `
+  -e SPRING_DATASOURCE_USERNAME=auth_user `
+  -e SPRING_DATASOURCE_PASSWORD=auth_local_password `
+  -e SPRING_DATA_REDIS_HOST=host.docker.internal `
+  -e SPRING_DATA_REDIS_PORT=6380 `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  auth-service:1.0
+
+docker run -d `
+  --name team-service `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8084:8084 `
+  -e SPRING_APPLICATION_NAME=team-service `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5436/team_db `
+  -e SPRING_DATASOURCE_USERNAME=team_user `
+  -e SPRING_DATASOURCE_PASSWORD=team_local_password `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  team-service:1.0
+
+docker run -d `
+  --name reward-service `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8085:8085 `
+  -e SPRING_APPLICATION_NAME=reward-service `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5437/reward_db `
+  -e SPRING_DATASOURCE_USERNAME=reward_user `
+  -e SPRING_DATASOURCE_PASSWORD=reward_local_password `
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:9092 `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  reward-service:1.0
+
+docker run -d `
+  --name api-gateway `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8080:8080 `
+  -e SPRING_APPLICATION_NAME=api-gateway `
+  -e CONFIG_SERVER_URL=http://host.docker.internal:8888 `
+  -e SPRING_CLOUD_CONFIG_LABEL=main `
+  -e EUREKA_SERVER_URL=http://host.docker.internal:8761/eureka/ `
+  -e SPRING_DATA_REDIS_HOST=host.docker.internal `
+  -e SPRING_DATA_REDIS_PORT=6380 `
+  -e MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans `
+  api-gateway:1.0
+
+docker run -d `
+  --name discovery-server `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8761:8761 `
+  discovery-server:1.0
+
+docker run -d `
+  --name config-server `
+  --restart unless-stopped `
+  --network app_default `
+  -p 8888:8888 `
+  -e SPRING_APPLICATION_NAME=config-server `
+  -e SPRING_CLOUD_CONFIG_SERVER_GIT_DEFAULT_LABEL=main `
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:9092 `
+  config-server:1.0

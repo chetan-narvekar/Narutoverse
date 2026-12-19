@@ -7,6 +7,9 @@ public record ClaimedOutboxEvent(
         UUID aggregateId,
         String topic,
         String payload,
-        int attempts
+        int attempts,
+        String correlationId,
+        String traceParent,
+        String traceState
 ) {
 }

@@ -8,7 +8,9 @@ import com.shinobiverse.mission_service.entity.OutboxEvent;
 import com.shinobiverse.mission_service.enums.OutboxStatus;
 import com.shinobiverse.mission_service.repository.OutboxEventRepository;
 import com.shinobiverse.mission_service.service.OutboxService;
+import com.shinobiverse.mission_service.tracing.OutboxTraceContextCapture;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,12 +19,14 @@ public class OutboxServiceImpl implements OutboxService {
 
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
+    private final OutboxTraceContextCapture traceContextCapture;
 
     @Override
     public void saveMissionCompletedEvent(MissionCompletedEvent event) {
 
         try {
             String payload = objectMapper.writeValueAsString(event);
+            var traceContext = traceContextCapture.capture();
 
             OutboxEvent outboxEvent = OutboxEvent.builder()
                     .aggregateType("MISSION")
@@ -32,6 +36,9 @@ public class OutboxServiceImpl implements OutboxService {
                     .payload(payload)
                     .status(OutboxStatus.PENDING)
                     .attempts(0)
+                    .correlationId(MDC.get("correlationId"))
+                    .traceParent(traceContext.traceParent())
+                    .traceState(traceContext.traceState())
                     .build();
 
             outboxEventRepository.save(outboxEvent);

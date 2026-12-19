@@ -3,6 +3,7 @@ package com.shinobiverse.mission_service.service;
 import com.shinobiverse.mission_service.entity.OutboxEvent;
 import com.shinobiverse.mission_service.enums.OutboxStatus;
 import com.shinobiverse.mission_service.repository.OutboxEventRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.util.UUID;
 public class OutboxStateService {
 
     private final OutboxEventRepository outboxEventRepository;
+    private final MeterRegistry meterRegistry;
 
     @Transactional
     public void markPublished(UUID eventId, String workerId) {
@@ -27,6 +29,9 @@ public class OutboxStateService {
         event.setLockedUntil(null);
         event.setNextAttemptAt(null);
         event.setLastError(null);
+        meterRegistry.counter(
+                "shinobiverse.outbox.published"
+        ).increment();
     }
 
     @Transactional
@@ -63,6 +68,9 @@ public class OutboxStateService {
                     Instant.now().plusSeconds(delaySeconds)
             );
         }
+        meterRegistry.counter(
+                "shinobiverse.outbox.publish.failures"
+        ).increment();
     }
 
     private OutboxEvent getOwnedEvent(UUID eventId, String workerId) {
